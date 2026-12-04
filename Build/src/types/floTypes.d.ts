@@ -244,6 +244,7 @@ interface FloMetadata {
   synced_lyrics: SyncedLyrics[];
   pictures: Picture[];
   user_text: UserText[];
+  play_count?: number;
   popularimeter?: Popularimeter;
 
   // VISUALIZATION (flo™-unique)

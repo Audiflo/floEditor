@@ -1,4 +1,5 @@
 import { Plus, Trash2, Activity, TrendingUp } from "lucide-react";
+import { format_time_ms } from "@audiflo/libflo";
 
 interface BpmMapSectionProps {
   bpmMap: BpmChange[];
@@ -23,12 +24,7 @@ export function BpmMapSection({
     onBpmMapChange(bpmMap.filter((_, i) => i !== index));
   };
 
-  const formatTime = (ms: number) => {
-    const totalSeconds = Math.floor(ms / 1000);
-    const minutes = Math.floor(totalSeconds / 60);
-    const seconds = totalSeconds % 60;
-    return `${minutes}:${seconds.toString().padStart(2, "0")}`;
-  };
+  const formatTime = (ms: number) => format_time_ms(ms);
 
   const sortedBpmMap = [...bpmMap].sort(
     (a, b) => a.timestamp_ms - b.timestamp_ms,
