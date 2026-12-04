@@ -4,7 +4,7 @@ import init, {
   get_metadata as getFloMetadata,
   update_metadata,
   validate,
-} from "@flo-audio/libflo-audio";
+} from "@audiflo/libflo";
 
 export const DEFAULT_SYLT_FRAME: SYLTFrame = {
   type: 1,
@@ -55,6 +55,7 @@ export const DEFAULT_METADATA: FloMetadata = {
 export function useFloProcessor() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
+  const [initError, setInitError] = useState<string | null>(null);
 
   useEffect(() => {
     const initialize = async () => {
@@ -62,6 +63,7 @@ export function useFloProcessor() {
         await init();
         setIsInitialized(true);
       } catch (err) {
+        setInitError(err instanceof Error ? err.message : String(err));
         console.error("Failed to initialize flo™ WASM:", err);
       }
     };
@@ -104,7 +106,9 @@ export function useFloProcessor() {
   };
 
   const downloadFile = (data: Uint8Array, filename: string) => {
-    const blob = new Blob([data], { type: "application/octet-stream" });
+    const blob = new Blob([data as unknown as BlobPart], {
+      type: "audio/x-flo",
+    });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -123,6 +127,7 @@ export function useFloProcessor() {
   return {
     isProcessing,
     isInitialized,
+    initError,
     loadMetadata,
     updateMetadata,
     downloadFile,

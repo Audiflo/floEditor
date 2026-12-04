@@ -1,4 +1,5 @@
 import { Plus, Trash2, StickyNote } from "lucide-react";
+import { format_time_ms } from "@audiflo/libflo";
 
 interface CreatorNote {
   timestamp_ms?: number;
@@ -35,13 +36,7 @@ export function CreatorNotesSection({
     onCreatorNotesChange(creatorNotes.filter((_, i) => i !== index));
   };
 
-  const formatTime = (ms?: number) => {
-    if (ms == null) return "–";
-    const totalSeconds = Math.floor(ms / 1000);
-    const minutes = Math.floor(totalSeconds / 60);
-    const seconds = totalSeconds % 60;
-    return `${minutes}:${seconds.toString().padStart(2, "0")}`;
-  };
+  const formatTime = (ms?: number) => (ms == null ? "–" : format_time_ms(ms));
 
   return (
     <section className="glass-panel p-6 sm:p-8">

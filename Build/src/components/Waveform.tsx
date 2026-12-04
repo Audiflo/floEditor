@@ -1,4 +1,5 @@
 import { Music } from "lucide-react";
+import { extract_waveform_peaks_wasm } from "@audiflo/libflo";
 
 export interface WaveformData {
   peaks_per_second: number;
@@ -13,25 +14,17 @@ export function generateWaveformData(
   channels: number,
   peaksPerSecond: number = 50,
 ): WaveformData {
-  const segmentLen = Math.floor(sampleRate / peaksPerSecond);
-  const totalSegments = Math.floor(samples.length / (segmentLen * channels));
-  const peaks: number[] = [];
-  for (let seg = 0; seg < totalSegments; seg++) {
-    for (let ch = 0; ch < channels; ch++) {
-      let peak = 0;
-      for (let i = 0; i < segmentLen; i++) {
-        const idx = seg * segmentLen * channels + i * channels + ch;
-        if (idx < samples.length) {
-          peak = Math.max(peak, Math.abs(samples[idx]));
-        }
-      }
-      peaks.push(peak);
-    }
-  }
-  return {
-    peaks_per_second: peaksPerSecond,
+  const waveform = extract_waveform_peaks_wasm(
+    samples,
     channels,
-    peaks,
+    sampleRate,
+    peaksPerSecond,
+  );
+  // it combines channels into a single peak per time window.
+  return {
+    peaks_per_second: waveform.peaks_per_second,
+    peaks: Array.from(waveform.peaks as ArrayLike<number>),
+    channels: 1,
   };
 }
 

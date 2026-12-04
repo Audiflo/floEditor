@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { Music, Bug } from "lucide-react";
+import { decode, get_cover_art, get_synced_lyrics } from "@audiflo/libflo";
 import { FileUploadSection } from "./Upload";
 import { BasicTagsSection } from "./BasicTags";
 import { ArtworkSection } from "./Artwork";
@@ -32,8 +33,14 @@ export default function App() {
   const [originalFileBytes, setOriginalFileBytes] = useState<Uint8Array | null>(
     null,
   );
-  const { isProcessing, updateMetadata, downloadFile, resetMetadata } =
-    useFloProcessor();
+  const {
+    isProcessing,
+    isInitialized,
+    initError,
+    updateMetadata,
+    downloadFile,
+    resetMetadata,
+  } = useFloProcessor();
   const [audioInfo, setAudioInfo] = useState<any | null>(null); // <- keep audioInfo for waveform
   const [metadata, setMetadata] = useState<FloMetadata>(() => ({
     ...DEFAULT_METADATA,
@@ -88,10 +95,7 @@ export default function App() {
   const handleRegenerateWaveform = useCallback(async () => {
     if (!originalFileBytes || !audioInfo) return;
     try {
-      // Lazy-load decode from WASM only when needed
-      const lib = await import("@flo-audio/libflo-audio");
-      // Decode samples
-      const samples: Float32Array = await lib.decode(originalFileBytes);
+      const samples: Float32Array = await decode(originalFileBytes);
       const wf = generateWaveformData(
         samples,
         audioInfo.sample_rate,
@@ -176,8 +180,7 @@ export default function App() {
           newAudioInfo
         ) {
           try {
-            const lib = await import("@flo-audio/libflo-audio");
-            const samples: Float32Array = await lib.decode(fileBytes);
+            const samples: Float32Array = await decode(fileBytes);
             nextMetadata.waveform_data = generateWaveformData(
               samples,
               newAudioInfo.sample_rate,
@@ -190,31 +193,37 @@ export default function App() {
 
         setMetadata(nextMetadata);
 
-        // Extract album art from pictures if present
-        if (nextMetadata.pictures) {
-          const coverPic = nextMetadata.pictures.find(
-            (p) => p.picture_type === "cover_front",
-          );
-          if (coverPic) {
-            const blob = new Blob([coverPic.data], {
-              type: coverPic.mime_type,
+        // Extract album art via native getter
+        try {
+          const coverArt = get_cover_art(fileBytes);
+          if (coverArt) {
+            const blob = new Blob([coverArt.data], {
+              type: coverArt.mime_type,
             });
             setAlbumArtUrl(URL.createObjectURL(blob));
           }
+        } catch (err) {
+          console.error("Failed to read cover art", err);
         }
-        // Extract synced lyrics if present
-        if (
-          nextMetadata.synced_lyrics &&
-          nextMetadata.synced_lyrics.length > 0
-        ) {
-          const firstSylt = nextMetadata.synced_lyrics[0];
-          setSyltFrame({
-            type: 1,
-            timestampFormat: 2,
-            language: firstSylt.language || "eng",
-            description: firstSylt.description || "Synced Lyrics",
-            text: firstSylt.lines.map((l) => [l.text, l.timestamp_ms]),
-          });
+
+        // Extract synced lyrics via native getter
+        try {
+          const syncedLyrics = get_synced_lyrics(fileBytes);
+          if (syncedLyrics && syncedLyrics.length > 0) {
+            const firstSylt = syncedLyrics[0];
+            setSyltFrame({
+              type: 1,
+              timestampFormat: 2,
+              language: firstSylt.language || "eng",
+              description: firstSylt.description || "Synced Lyrics",
+              text: firstSylt.lines.map(
+                (line: SyncedLyricsLine) =>
+                  [line.text, line.timestamp_ms] as [string, number],
+              ),
+            });
+          }
+        } catch (err) {
+          console.error("Failed to read synced lyrics", err);
         }
 
         const importedFieldCount = Object.values(nextMetadata || {}).filter(
@@ -303,6 +312,29 @@ export default function App() {
       setError("Failed to process file");
     }
   };
+
+  if (initError) {
+    return (
+      <div className="flex min-h-screen items-center justify-center px-4 text-center">
+        <div>
+          <p className="text-lg font-semibold">
+            Could not initialize the flo™ engine
+          </p>
+          <p className="mt-2 text-sm text-muted-foreground">{initError}</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isInitialized) {
+    return (
+      <div className="flex min-h-screen items-center justify-center px-4 text-center">
+        <p className="text-sm text-muted-foreground">
+          Initializing flo™ engine…
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="relative min-h-screen overflow-hidden px-4 py-10 sm:px-6">

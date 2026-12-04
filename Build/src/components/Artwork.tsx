@@ -91,12 +91,14 @@ export function ArtworkSection({
 
   // Standard/rare uploads are merged in 'pictures'
   const getUrl = (data: Uint8Array, mime: string) =>
-    URL.createObjectURL(new Blob([data], { type: mime }));
+    URL.createObjectURL(
+      new Blob([data as unknown as BlobPart], { type: mime }),
+    );
 
   // Shared (standard/rare) upload
   const handlePictureFileChange = async (
     event: React.ChangeEvent<HTMLInputElement>,
-    type: PictureType
+    type: PictureType,
   ) => {
     const file = event.target.files?.[0];
     if (file) {
@@ -141,7 +143,7 @@ export function ArtworkSection({
 
   const handleVariantFileChange = async (
     index: number,
-    event: React.ChangeEvent<HTMLInputElement>
+    event: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const file = event.target.files?.[0];
     if (file) {
@@ -160,7 +162,7 @@ export function ArtworkSection({
   const handleVariantUpdate = (
     index: number,
     field: keyof CoverVariant,
-    value: any
+    value: any,
   ) => {
     const updated = [...coverVariants];
     updated[index] = { ...updated[index], [field]: value };
@@ -173,7 +175,7 @@ export function ArtworkSection({
 
   // Animated
   const handleAnimatedFileChange = async (
-    event: React.ChangeEvent<HTMLInputElement>
+    event: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const file = event.target.files?.[0];
     if (file) {
@@ -205,7 +207,7 @@ export function ArtworkSection({
 
   // Artist Signature
   const handleArtistSignatureChange = async (
-    e: React.ChangeEvent<HTMLInputElement>
+    e: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const file = e.target.files?.[0];
     if (file && file.type.startsWith("image/")) {
@@ -323,7 +325,7 @@ export function ArtworkSection({
                         handleVariantUpdate(
                           index,
                           "variant_type",
-                          e.target.value as CoverVariantType
+                          e.target.value as CoverVariantType,
                         )
                       }
                       className="border border-input/60 rounded-md px-2 py-1 text-sm bg-background/50"
@@ -340,7 +342,7 @@ export function ArtworkSection({
                         handleVariantUpdate(
                           index,
                           "description",
-                          e.target.value
+                          e.target.value,
                         )
                       }
                       placeholder="Description"
@@ -405,7 +407,7 @@ export function ArtworkSection({
                     onChange={(e) =>
                       handleAnimatedUpdate(
                         "duration_ms",
-                        parseInt(e.target.value) || 0
+                        parseInt(e.target.value) || 0,
                       )
                     }
                     className="w-full border border-input/60 rounded-md px-2 py-1 text-sm bg-background/50"
@@ -419,7 +421,7 @@ export function ArtworkSection({
                     onChange={(e) =>
                       handleAnimatedUpdate(
                         "loop_count",
-                        parseInt(e.target.value) || 0
+                        parseInt(e.target.value) || 0,
                       )
                     }
                     className="w-full border border-input/60 rounded-md px-2 py-1 text-sm bg-background/50"
@@ -487,7 +489,7 @@ export function ArtworkSection({
                   <img
                     src={getUrl(
                       artistSignature.data,
-                      artistSignature.mime_type
+                      artistSignature.mime_type,
                     )}
                     alt="Signature"
                     className="h-16 rounded border"

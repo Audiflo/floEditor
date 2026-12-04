@@ -2,7 +2,7 @@ import { useState } from "react";
 import init, {
   get_metadata as getFloMetadata,
   info as getFloInfo,
-} from "@flo-audio/libflo-audio";
+} from "@audiflo/libflo";
 
 interface FloLoadResult {
   metadata: FloMetadata | null;
@@ -10,7 +10,7 @@ interface FloLoadResult {
     sample_rate: number;
     channels: number;
     bit_depth: number;
-    total_frames: number;
+    total_samples: number;
     duration_secs: number;
     file_size: number;
     compression_ratio: number;
@@ -54,7 +54,7 @@ export function useFloLoader() {
             sample_rate: audioInfoObj.sample_rate,
             channels: audioInfoObj.channels,
             bit_depth: audioInfoObj.bit_depth,
-            total_frames: Number(audioInfoObj.total_frames), // bigint to number
+            total_samples: Number(audioInfoObj.total_samples), // bigint to number
             duration_secs: audioInfoObj.duration_secs,
             file_size: audioInfoObj.file_size,
             compression_ratio: audioInfoObj.compression_ratio,

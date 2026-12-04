@@ -5,7 +5,6 @@ import { viteSingleFile } from "vite-plugin-singlefile";
 import fs from "fs";
 
 import wasm from "vite-plugin-wasm";
-import topLevelAwait from "vite-plugin-top-level-await";
 
 // SVG inliner plugin
 function inlineSvgFaviconPlugin(options: { svg: string }) {
@@ -38,7 +37,6 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       wasm(),
-      topLevelAwait(),
       !isSingleFile &&
         VitePWA({
           registerType: "autoUpdate",
@@ -78,7 +76,7 @@ export default defineConfig(({ mode }) => {
     ].filter(Boolean), // Removes 'false' values if not in single-file mode
 
     optimizeDeps: {
-      exclude: ["@flo-audio/libflo-audio", "@flo-audio/reflo"],
+      exclude: ["@audiflo/libflo", "@audiflo/reflo"],
     },
 
     build: {
