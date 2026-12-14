@@ -1,5 +1,5 @@
 {
-  "name": "flo-editor",
+  "name": "@audiflo/flo-editor",
   "version": "0.1.0",
   "private": true,
   "type": "module",
